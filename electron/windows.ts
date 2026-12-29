@@ -1,0 +1,120 @@
+import { BrowserWindow, Menu, Tray, app, nativeImage, screen } from 'electron';
+import path from 'path';
+
+export interface AppWindows {
+  hub: BrowserWindow;
+  status: BrowserWindow;
+  scratchpad: BrowserWindow;
+  tray: Tray | null;
+}
+
+function getRendererUrl(hash: string): string {
+  const devUrl = process.env.VITE_DEV_SERVER_URL;
+  if (devUrl) return `${devUrl}#${hash}`;
+  return `file://${path.join(__dirname, '../dist/index.html')}#${hash}`;
+}
+
+export function createAppWindows(onToggleDictation: () => void, startHidden = false): AppWindows {
+  const preload = path.join(__dirname, 'preload.cjs');
+  const display = screen.getPrimaryDisplay().workArea;
+  const iconPath = path.join(__dirname, '../dist/whisper-flow-icon.png');
+  const appIcon = nativeImage.createFromPath(iconPath);
+
+  const hub = new BrowserWindow({
+    title: 'WHISPER FLOW',
+    icon: appIcon.isEmpty() ? undefined : appIcon,
+    width: 1350,
+    height: 850,
+    minWidth: 360,
+    minHeight: 600,
+    show: !startHidden,
+    backgroundColor: '#fcfcfb',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  hub.loadURL(getRendererUrl('/hub'));
+  hub.on('close', (e) => {
+    if (!(app as unknown as { isQuitting?: boolean }).isQuitting) {
+      e.preventDefault();
+      hub.hide();
+    }
+  });
+
+  const pillWidth = 340;
+  const pillHeight = 104;
+  const status = new BrowserWindow({
+    title: 'WHISPER FLOW Status',
+    width: pillWidth,
+    height: pillHeight,
+    x: Math.round(display.x + (display.width - pillWidth) / 2),
+    y: display.y,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    alwaysOnTop: true,
+    resizable: false,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    webPreferences: {
+      preload,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  status.setAlwaysOnTop(true, 'screen-saver');
+  status.setVisibleOnAllWorkspaces(true);
+  status.loadURL(getRendererUrl('/status'));
+
+  const scratchpad = new BrowserWindow({
+    title: 'WHISPER FLOW Scratchpad',
+    icon: appIcon.isEmpty() ? undefined : appIcon,
+    width: 500,
+    height: 420,
+    minWidth: 300,
+    minHeight: 220,
+    show: false,
+    backgroundColor: '#fcfcfb',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  scratchpad.loadURL(getRendererUrl('/scratchpad'));
+  scratchpad.on('close', (e) => {
+    e.preventDefault();
+    scratchpad.hide();
+  });
+
+  let tray: Tray | null = null;
+  try {
+    const trayIcon = appIcon.isEmpty()
+      ? nativeImage.createEmpty()
+      : appIcon.resize({ width: 32, height: 32 });
+    tray = new Tray(trayIcon);
+    tray.setToolTip('WHISPER FLOW — Ditado Local');
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: 'Abrir WHISPER FLOW', click: () => { hub.show(); hub.focus(); } },
+        { label: 'Iniciar / Parar Ditado', click: onToggleDictation },
+        { label: 'Abrir Scratchpad', click: () => { scratchpad.show(); scratchpad.focus(); } },
+        { type: 'separator' },
+        { label: 'Sair', click: () => app.exit(0) },
+      ]),
+    );
+    tray.on('click', () => {
+      hub.show();
+      hub.focus();
+    });
+  } catch {
+    tray = null;
+  }
+
+  return { hub, status, scratchpad, tray };
+}
