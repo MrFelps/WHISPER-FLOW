@@ -1,8 +1,6 @@
 # WHISPER FLOW
 
-<p align="center">
-  <img src="./public/whisper-flow-icon.png" alt="WHISPER FLOW" width="96" />
-</p>
+<img width="4096" height="1024" alt="Gemini_Generated_Image_0ab78299fd13c74b" src="https://github.com/user-attachments/assets/9e8880ea-62f8-461f-953d-27552f8679c6" />
 
 **WHISPER FLOW** é um aplicativo desktop para Windows de **ditado por voz com inteligência artificial**, focado em velocidade, privacidade e uso pessoal sem bloqueios ou assinaturas.
 
