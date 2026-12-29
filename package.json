@@ -16,6 +16,7 @@
   "build": {
     "appId": "com.mrfelps.whisperflow",
     "productName": "WHISPER FLOW",
+    "npmRebuild": false,
     "directories": {
       "output": "release"
     },
