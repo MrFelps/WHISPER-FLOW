@@ -162,3 +162,10 @@ test('audioEncoder produces valid 16kHz mono PCM WAV header and size', async () 
   assert.equal(wav.length, 44 + 1600 * 2);
   fs.rmSync(wavModOut, { force: true });
 });
+
+test('regression: startup uses native setLoginItemSettings and cleans legacy VBS', () => {
+  const startupTs = fs.readFileSync('electron/services/startup.ts', 'utf8');
+  assert.match(startupTs, /app\.setLoginItemSettings/);
+  assert.match(startupTs, /unlinkSync\(LEGACY_VBS_PATH\)/);
+  assert.doesNotMatch(startupTs, /WshShell\.CurrentDirectory/);
+});

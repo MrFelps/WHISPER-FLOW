@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
-const STARTUP_DIR = path.join(
+const LEGACY_VBS_PATH = path.join(
   os.homedir(),
   'AppData',
   'Roaming',
@@ -12,32 +12,25 @@ const STARTUP_DIR = path.join(
   'Start Menu',
   'Programs',
   'Startup',
+  'WHISPER_FLOW.vbs',
 );
 
-const VBS_PATH = path.join(STARTUP_DIR, 'WHISPER_FLOW.vbs');
-
-export function setWindowsStartup(enabled: boolean): { ok: boolean; path: string } {
+export function setWindowsStartup(enabled: boolean): { ok: boolean } {
   try {
-    if (!enabled) {
-      if (fs.existsSync(VBS_PATH)) fs.unlinkSync(VBS_PATH);
-      return { ok: true, path: VBS_PATH };
+    // Always remove legacy VBS launcher so Windows Script Host never runs
+    if (fs.existsSync(LEGACY_VBS_PATH)) {
+      fs.unlinkSync(LEGACY_VBS_PATH);
     }
 
-    fs.mkdirSync(STARTUP_DIR, { recursive: true });
-    const exePath = process.execPath.replace(/"/g, '""');
-    const appDir = (app.isPackaged ? path.dirname(process.execPath) : path.resolve(__dirname, '..')).replace(/"/g, '""');
-    const cmd = app.isPackaged
-      ? `"""${exePath}"" --background"`
-      : `"""${exePath}"" . --background"`;
-    const vbs = [
-      'Set WshShell = CreateObject("WScript.Shell")',
-      `WshShell.CurrentDirectory = "${appDir}"`,
-      `WshShell.Run ${cmd}, 0, False`,
-    ].join('\r\n');
-
-    fs.writeFileSync(VBS_PATH, vbs, 'utf8');
-    return { ok: true, path: VBS_PATH };
+    if (process.platform === 'win32') {
+      app.setLoginItemSettings({
+        openAtLogin: enabled,
+        path: process.execPath,
+        args: app.isPackaged ? ['--background'] : ['.', '--background'],
+      });
+    }
+    return { ok: true };
   } catch {
-    return { ok: false, path: VBS_PATH };
+    return { ok: false };
   }
 }
