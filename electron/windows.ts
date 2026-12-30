@@ -65,8 +65,8 @@ export function createAppWindows(onToggleDictation: () => void, startHidden = fa
     }
   });
 
-  const pillWidth = 340;
-  const pillHeight = 104;
+  const pillWidth = 224;
+  const pillHeight = 62;
   const status = new BrowserWindow({
     title: 'WHISPER FLOW Status',
     width: pillWidth,
@@ -89,6 +89,7 @@ export function createAppWindows(onToggleDictation: () => void, startHidden = fa
   });
   status.setAlwaysOnTop(true, 'screen-saver');
   status.setVisibleOnAllWorkspaces(true);
+  status.setIgnoreMouseEvents(true, { forward: true });
   status.loadURL(getRendererUrl('/status'));
 
   const scratchpad = new BrowserWindow({

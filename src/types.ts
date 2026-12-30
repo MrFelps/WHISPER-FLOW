@@ -54,6 +54,8 @@ export interface WhisperBridge {
   openHub: () => Promise<void>;
   toggleDictation: () => Promise<{ ok: boolean }>;
   sendAudioLevel: (level: number) => Promise<void>;
+  setPillIgnoreMouse?: (ignore: boolean) => Promise<void>;
+  hidePill?: () => Promise<void>;
   getWhisperStatus: () => Promise<{ loadedModel: WhisperModelId | null; cacheDir: string }>;
   transcribeAndInsert: (payload: {
     samples: number[];

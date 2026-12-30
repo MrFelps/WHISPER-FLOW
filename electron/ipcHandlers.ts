@@ -89,6 +89,14 @@ export function registerIpcHandlers(ctx: IpcContext): void {
     windows.status.webContents.send('pill:level', level);
   });
 
+  ipcMain.handle('pill:setIgnoreMouse', (_e, ignore: boolean) => {
+    windows.status.setIgnoreMouseEvents(ignore, { forward: true });
+  });
+
+  ipcMain.handle('pill:hide', () => {
+    windows.status.hide();
+  });
+
   ipcMain.handle('whisper:status', () => whisper.getStatus());
 
   ipcMain.handle('whisper:transcribeAndInsert', async (_e, payload: PipelineInput) => {

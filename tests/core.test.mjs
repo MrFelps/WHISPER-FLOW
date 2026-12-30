@@ -180,3 +180,14 @@ test('regression: packaged app bundles real .ico in extraResources for Windows S
   const winTs = fs.readFileSync('electron/windows.ts', 'utf8');
   assert.match(winTs, /process\.resourcesPath/);
 });
+
+test('regression: status pill uses click-through around tight bounds and includes close X button', () => {
+  const winTs = fs.readFileSync('electron/windows.ts', 'utf8');
+  const ipcTs = fs.readFileSync('electron/ipcHandlers.ts', 'utf8');
+  const pillTsx = fs.readFileSync('src/views/StatusPillView.tsx', 'utf8');
+  assert.match(winTs, /setIgnoreMouseEvents\(true,\s*\{\s*forward:\s*true\s*\}\)/);
+  assert.match(ipcTs, /'pill:hide'/);
+  assert.match(pillTsx, /aria-label="Fechar pílula"/);
+  assert.match(pillTsx, /setPillIgnoreMouse\?\.\(false\)/);
+  assert.match(pillTsx, /setPillIgnoreMouse\?\.\(true\)/);
+});

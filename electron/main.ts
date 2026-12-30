@@ -30,6 +30,7 @@ function setRecording(active: boolean, locked = false): void {
   isRecording = active;
   if (active) {
     lastDictationMode = locked ? 'handsfree' : 'ptt';
+    if (!windows.status.isVisible()) windows.status.showInactive();
     broadcastPill({ status: locked ? 'locked' : 'listening' });
     windows.hub.webContents.send('dictation:command', 'start');
   } else {

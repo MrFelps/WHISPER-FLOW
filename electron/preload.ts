@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('whisperFlow', {
   openHub: () => ipcRenderer.invoke('window:openHub'),
   toggleDictation: () => ipcRenderer.invoke('dictation:toggle'),
   sendAudioLevel: (level: number) => ipcRenderer.invoke('pill:setLevel', level),
+  setPillIgnoreMouse: (ignore: boolean) => ipcRenderer.invoke('pill:setIgnoreMouse', ignore),
+  hidePill: () => ipcRenderer.invoke('pill:hide'),
   getWhisperStatus: () => ipcRenderer.invoke('whisper:status'),
   transcribeAndInsert: (payload: {
     samples: number[];
