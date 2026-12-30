@@ -169,3 +169,14 @@ test('regression: startup uses native setLoginItemSettings and cleans legacy VBS
   assert.match(startupTs, /unlinkSync\(LEGACY_VBS_PATH\)/);
   assert.doesNotMatch(startupTs, /WshShell\.CurrentDirectory/);
 });
+
+test('regression: packaged app bundles real .ico in extraResources for Windows System Tray', () => {
+  const ico = fs.readFileSync('public/whisper-flow-icon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  const extras = JSON.stringify(pkg.build?.extraResources || []);
+  assert.match(extras, /whisper-flow-icon\.ico/);
+  const winTs = fs.readFileSync('electron/windows.ts', 'utf8');
+  assert.match(winTs, /process\.resourcesPath/);
+});

@@ -15,16 +15,25 @@ function getRendererUrl(hash: string): string {
   return `file://${path.join(__dirname, '../dist/index.html')}#${hash}`;
 }
 
-function loadAppIcon(): Electron.NativeImage {
-  const iconPath = path.join(__dirname, '../dist/whisper-flow-icon.png');
-  try {
-    if (fs.existsSync(iconPath)) {
-      return nativeImage.createFromBuffer(fs.readFileSync(iconPath));
-    }
-  } catch {
-    // fallback below
+function resolveIconPath(ext: 'ico' | 'png'): string {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, `whisper-flow-icon.${ext}`);
   }
-  return nativeImage.createFromPath(iconPath);
+  return path.join(__dirname, `../dist/whisper-flow-icon.${ext}`);
+}
+
+function loadAppIcon(): Electron.NativeImage {
+  for (const candidate of [resolveIconPath('ico'), resolveIconPath('png')]) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const img = nativeImage.createFromPath(candidate);
+        if (!img.isEmpty()) return img;
+      }
+    } catch {
+      // try next
+    }
+  }
+  return nativeImage.createEmpty();
 }
 
 export function createAppWindows(onToggleDictation: () => void, startHidden = false): AppWindows {
@@ -106,10 +115,11 @@ export function createAppWindows(onToggleDictation: () => void, startHidden = fa
 
   let tray: Tray | null = null;
   try {
-    const trayIcon = appIcon.isEmpty()
-      ? nativeImage.createEmpty()
+    const icoPath = resolveIconPath('ico');
+    const trayImage = fs.existsSync(icoPath)
+      ? icoPath
       : appIcon.resize({ width: 16, height: 16, quality: 'best' });
-    tray = new Tray(trayIcon);
+    tray = new Tray(trayImage);
     tray.setToolTip('WHISPER FLOW — Clique direito para opções ou Finalizar');
     tray.setContextMenu(
       Menu.buildFromTemplate([
