@@ -1,4 +1,5 @@
 import { BrowserWindow, Menu, Tray, app, nativeImage, screen } from 'electron';
+import fs from 'fs';
 import path from 'path';
 
 export interface AppWindows {
@@ -14,11 +15,22 @@ function getRendererUrl(hash: string): string {
   return `file://${path.join(__dirname, '../dist/index.html')}#${hash}`;
 }
 
+function loadAppIcon(): Electron.NativeImage {
+  const iconPath = path.join(__dirname, '../dist/whisper-flow-icon.png');
+  try {
+    if (fs.existsSync(iconPath)) {
+      return nativeImage.createFromBuffer(fs.readFileSync(iconPath));
+    }
+  } catch {
+    // fallback below
+  }
+  return nativeImage.createFromPath(iconPath);
+}
+
 export function createAppWindows(onToggleDictation: () => void, startHidden = false): AppWindows {
   const preload = path.join(__dirname, 'preload.cjs');
   const display = screen.getPrimaryDisplay().workArea;
-  const iconPath = path.join(__dirname, '../dist/whisper-flow-icon.png');
-  const appIcon = nativeImage.createFromPath(iconPath);
+  const appIcon = loadAppIcon();
 
   const hub = new BrowserWindow({
     title: 'WHISPER FLOW',
@@ -96,16 +108,29 @@ export function createAppWindows(onToggleDictation: () => void, startHidden = fa
   try {
     const trayIcon = appIcon.isEmpty()
       ? nativeImage.createEmpty()
-      : appIcon.resize({ width: 32, height: 32 });
+      : appIcon.resize({ width: 16, height: 16, quality: 'best' });
     tray = new Tray(trayIcon);
-    tray.setToolTip('WHISPER FLOW — Ditado Local');
+    tray.setToolTip('WHISPER FLOW — Clique direito para opções ou Finalizar');
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: 'Abrir WHISPER FLOW', click: () => { hub.show(); hub.focus(); } },
-        { label: 'Iniciar / Parar Ditado', click: onToggleDictation },
+        { label: 'Iniciar / Parar Ditado (Ctrl+Alt+Space)', click: onToggleDictation },
+        {
+          label: 'Mostrar / Ocultar Pílula',
+          click: () => {
+            if (status.isVisible()) status.hide();
+            else status.show();
+          },
+        },
         { label: 'Abrir Scratchpad', click: () => { scratchpad.show(); scratchpad.focus(); } },
         { type: 'separator' },
-        { label: 'Sair', click: () => app.exit(0) },
+        {
+          label: 'Finalizar WHISPER FLOW',
+          click: () => {
+            (app as unknown as { isQuitting?: boolean }).isQuitting = true;
+            app.quit();
+          },
+        },
       ]),
     );
     tray.on('click', () => {
