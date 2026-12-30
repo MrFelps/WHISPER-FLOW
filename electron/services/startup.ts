@@ -25,7 +25,7 @@ export function setWindowsStartup(enabled: boolean): { ok: boolean; path: string
 
     fs.mkdirSync(STARTUP_DIR, { recursive: true });
     const exePath = process.execPath.replace(/"/g, '""');
-    const appDir = path.resolve(__dirname, '..').replace(/"/g, '""');
+    const appDir = (app.isPackaged ? path.dirname(process.execPath) : path.resolve(__dirname, '..')).replace(/"/g, '""');
     const cmd = app.isPackaged
       ? `"""${exePath}"" --background"`
       : `"""${exePath}"" . --background"`;
