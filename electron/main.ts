@@ -39,6 +39,10 @@ function setRecording(active: boolean, locked = false): void {
 }
 
 app.on('second-instance', () => {
+  if (windows?.status && !windows.status.isVisible()) {
+    windows.status.showInactive();
+    windows.status.setAlwaysOnTop(true, 'screen-saver');
+  }
   if (windows?.hub) {
     if (windows.hub.isMinimized()) windows.hub.restore();
     windows.hub.show();

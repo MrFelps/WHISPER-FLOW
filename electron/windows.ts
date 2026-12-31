@@ -90,6 +90,16 @@ export function createAppWindows(onToggleDictation: () => void, startHidden = fa
   status.setAlwaysOnTop(true, 'screen-saver');
   status.setVisibleOnAllWorkspaces(true);
   status.setIgnoreMouseEvents(true, { forward: true });
+  status.once('ready-to-show', () => {
+    status.showInactive();
+    status.setAlwaysOnTop(true, 'screen-saver');
+  });
+  setTimeout(() => {
+    if (!status.isDestroyed() && status.isVisible()) {
+      status.setAlwaysOnTop(true, 'screen-saver');
+      status.moveTop();
+    }
+  }, 5000);
   status.loadURL(getRendererUrl('/status'));
 
   const scratchpad = new BrowserWindow({

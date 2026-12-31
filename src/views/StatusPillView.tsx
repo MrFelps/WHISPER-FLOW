@@ -70,8 +70,8 @@ export const StatusPillView: React.FC = () => {
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
         style={{
-          transform: sleeping ? 'translateY(-36px)' : 'translateY(0)',
-          opacity: sleeping ? 0.55 : 1,
+          transform: sleeping ? 'translateY(-24px)' : 'translateY(0)',
+          opacity: sleeping ? 0.85 : 1,
           transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease',
         }}
       >

@@ -140,7 +140,7 @@ test('regression: CapsLock PTT, Ctrl+Alt+Space hands-free, top auto-sleep 10s, a
   assert.match(hotkeysTs, /UiohookKey\.CapsLock/);
   assert.match(hotkeysTs, /Ctrl\+Alt\+Space/);
   assert.match(pillTsx, /IDLE_SLEEP_MS\s*=\s*10000/);
-  assert.match(pillTsx, /translateY\(-36px\)/);
+  assert.match(pillTsx, /translateY\(-24px\)/);
   assert.match(mainTs, /process\.argv\.includes\('--background'\)/);
 });
 
